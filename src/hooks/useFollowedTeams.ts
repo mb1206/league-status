@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 export interface FollowedTeam {
   leagueId: string;
   teamId: string;
+  muted?: boolean;
 }
 
 const STORAGE_KEY = "league-status:followed";
@@ -37,5 +38,11 @@ export function useFollowedTeams() {
     setFollowed((prev) => prev.filter((t) => !sameTeam(t, team)));
   }, []);
 
-  return { followed, add, remove };
+  const toggleMute = useCallback((team: FollowedTeam) => {
+    setFollowed((prev) =>
+      prev.map((t) => (sameTeam(t, team) ? { ...t, muted: !t.muted } : t)),
+    );
+  }, []);
+
+  return { followed, add, remove, toggleMute };
 }
