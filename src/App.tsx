@@ -26,7 +26,7 @@ const SAMPLE_TEAMS: FollowedTeam[] = [
 ];
 
 export default function App() {
-  const { followed, add, remove } = useFollowedTeams();
+  const { followed, add, remove, toggleMute } = useFollowedTeams();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [activeLeague, setActiveLeague] = useState<string | null>(null);
@@ -59,6 +59,7 @@ export default function App() {
           activeLeague={activeLeague}
           inSeasonLeagues={inSeasonLeagues}
           onRemove={remove}
+          onToggleMute={toggleMute}
         />
       </main>
       {dialogOpen && (

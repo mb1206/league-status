@@ -9,6 +9,7 @@ interface TeamPanelListProps {
   activeLeague?: string | null;
   inSeasonLeagues?: Set<string>;
   onRemove: (team: FollowedTeam) => void;
+  onToggleMute?: (team: FollowedTeam) => void;
 }
 
 export function TeamPanelList({
@@ -16,6 +17,7 @@ export function TeamPanelList({
   activeLeague = null,
   inSeasonLeagues = new Set(),
   onRemove,
+  onToggleMute,
 }: TeamPanelListProps) {
   if (teams.length === 0) {
     return <p className="empty-state">No teams yet — add a team to get started.</p>;
@@ -45,7 +47,7 @@ export function TeamPanelList({
                 <span aria-hidden>{config.icon}</span> {config.displayName}
               </h3>
             )}
-            <TeamPanel team={t} onRemove={onRemove} />
+            <TeamPanel team={t} onRemove={onRemove} onToggleMute={onToggleMute} />
           </Fragment>
         );
       })}
