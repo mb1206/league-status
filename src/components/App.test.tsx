@@ -178,4 +178,29 @@ describe("App", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText(/all teams — calendar/i)).toBeInTheDocument();
   });
+
+  it("excludes muted teams from the calendar sources but still lists them", () => {
+    vi.spyOn(followed, "useFollowedTeams").mockReturnValue({
+      followed: [
+        { leagueId: "nba", teamId: "13" },
+        { leagueId: "mlb", teamId: "21", muted: true },
+      ],
+      add: vi.fn(),
+      remove: vi.fn(),
+      toggleMute: vi.fn(),
+    });
+    vi.spyOn(statusHook, "useTeamStatus").mockImplementation(
+      (team) =>
+        ({
+          isLoading: false, isError: false, isSuccess: true, data: statusFor(team.teamId),
+        }) as ReturnType<typeof statusHook.useTeamStatus>,
+    );
+    renderApp();
+    // The Next 7 Days banner (useUpcomingWeek) sees only the unmuted team.
+    expect(weekHook.useUpcomingWeek).toHaveBeenCalledWith([
+      { leagueId: "nba", teamId: "13" },
+    ]);
+    // The muted team is still rendered (in the MUTED section).
+    expect(screen.getByText("MUTED")).toBeInTheDocument();
+  });
 });
