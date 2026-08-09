@@ -47,6 +47,14 @@ body { margin: 0; background: var(--bg); color: var(--text); }
   text-transform: uppercase; letter-spacing: 0.08em;
 }
 .team-group-header:first-child { margin-top: 0; }
+.muted-section-header {
+  display: flex; align-items: center; gap: 10px; margin: 20px 4px 0;
+  color: var(--muted); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.muted-section-header::before, .muted-section-header::after {
+  content: ""; flex: 1; height: 1px; background: var(--line);
+}
 .week-banner { margin-top: 16px; }
 .week-banner-title { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .week-banner-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -87,15 +95,20 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .panel-error { padding: 20px; display: flex; gap: 10px; align-items: center; }
 .panel-error button { background: var(--line); }
 .panel-header { position: relative; }
-.panel-remove {
-  position: absolute; top: 8px; right: 10px; background: none; border: none;
-  color: var(--muted); font-size: 20px; cursor: pointer;
+.panel-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; }
+.panel-action-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  padding: 5px; border-radius: 6px; line-height: 0;
 }
+.panel-action-btn:hover { color: var(--text); background: var(--line); }
+.panel-action-btn[aria-pressed="true"] { color: var(--accent); }
+.team-panel.muted { opacity: 0.6; }
 .banner .team-links { align-self: center; }
 .banner {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px;
-  /* extra right padding reserves space for the absolutely-positioned remove (×) button */
-  padding: 16px 44px 16px 16px; border-bottom: 1px solid var(--line);
+  /* extra right padding reserves space for the mute + remove buttons */
+  padding: 16px 76px 16px 16px; border-bottom: 1px solid var(--line);
   border-radius: 11px 11px 0 0;
 }
 .banner[data-phase="playoffs"], .banner[data-phase="playoffs_upcoming"] { background: linear-gradient(90deg, rgba(79,140,255,0.15), transparent); }

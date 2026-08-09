@@ -26,12 +26,13 @@ const SAMPLE_TEAMS: FollowedTeam[] = [
 ];
 
 export default function App() {
-  const { followed, add, remove } = useFollowedTeams();
+  const { followed, add, remove, toggleMute } = useFollowedTeams();
+  const unmuted = followed.filter((t) => !t.muted);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [activeLeague, setActiveLeague] = useState<string | null>(null);
   const inSeasonLeagues = useInSeasonLeagues(followed);
-  const week = useUpcomingWeek(followed);
+  const week = useUpcomingWeek(unmuted);
 
   return (
     <div className="app">
@@ -59,13 +60,14 @@ export default function App() {
           activeLeague={activeLeague}
           inSeasonLeagues={inSeasonLeagues}
           onRemove={remove}
+          onToggleMute={toggleMute}
         />
       </main>
       {dialogOpen && (
         <AddTeamDialog onAdd={add} onClose={() => setDialogOpen(false)} />
       )}
       {calendarOpen && (
-        <CalendarModal followed={followed} onClose={() => setCalendarOpen(false)} />
+        <CalendarModal followed={unmuted} onClose={() => setCalendarOpen(false)} />
       )}
     </div>
   );

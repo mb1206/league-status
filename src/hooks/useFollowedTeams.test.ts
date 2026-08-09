@@ -33,4 +33,29 @@ describe("useFollowedTeams", () => {
     act(() => result.current.add({ leagueId: "nba", teamId: "13" }));
     expect(localStorage.getItem("league-status:followed")).toContain("13");
   });
+
+  it("toggles a team's muted flag on and off, leaving others untouched", () => {
+    const { result } = renderHook(() => useFollowedTeams());
+    act(() => result.current.add({ leagueId: "nba", teamId: "13" }));
+    act(() => result.current.add({ leagueId: "mlb", teamId: "21" }));
+
+    act(() => result.current.toggleMute({ leagueId: "nba", teamId: "13" }));
+    expect(result.current.followed).toEqual([
+      { leagueId: "nba", teamId: "13", muted: true },
+      { leagueId: "mlb", teamId: "21" },
+    ]);
+
+    act(() => result.current.toggleMute({ leagueId: "nba", teamId: "13" }));
+    expect(result.current.followed).toEqual([
+      { leagueId: "nba", teamId: "13", muted: false },
+      { leagueId: "mlb", teamId: "21" },
+    ]);
+  });
+
+  it("persists the muted flag to localStorage", () => {
+    const { result } = renderHook(() => useFollowedTeams());
+    act(() => result.current.add({ leagueId: "nba", teamId: "13" }));
+    act(() => result.current.toggleMute({ leagueId: "nba", teamId: "13" }));
+    expect(localStorage.getItem("league-status:followed")).toContain("\"muted\":true");
+  });
 });

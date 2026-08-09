@@ -184,4 +184,36 @@ describe("TeamPanel", () => {
     await user.click(screen.getByRole("button", { name: "Remove" }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
+
+  it("renders a mute toggle and a remove button", () => {
+    mockStatus({ isLoading: false, isError: false, isSuccess: true, data: sample });
+    render(<TeamPanel team={team} onRemove={() => {}} onToggleMute={() => {}} />);
+    expect(screen.getByRole("button", { name: /mute los angeles lakers/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /remove los angeles lakers/i })).toBeInTheDocument();
+  });
+
+  it("calls onToggleMute with the team when the mute button is clicked", async () => {
+    mockStatus({ isLoading: false, isError: false, isSuccess: true, data: sample });
+    const onToggleMute = vi.fn();
+    render(<TeamPanel team={team} onRemove={() => {}} onToggleMute={onToggleMute} />);
+    await userEvent.click(screen.getByRole("button", { name: /mute los angeles lakers/i }));
+    expect(onToggleMute).toHaveBeenCalledWith(team);
+  });
+
+  it("shows an Unmute affordance and dims the card for a muted team", () => {
+    mockStatus({ isLoading: false, isError: false, isSuccess: true, data: sample });
+    const { container } = render(
+      <TeamPanel team={{ ...team, muted: true }} onRemove={() => {}} onToggleMute={() => {}} />,
+    );
+    const btn = screen.getByRole("button", { name: /unmute los angeles lakers/i });
+    expect(btn).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector(".team-panel")).toHaveClass("muted");
+  });
+
+  it("opens the remove confirm dialog when the trash button is clicked", async () => {
+    mockStatus({ isLoading: false, isError: false, isSuccess: true, data: sample });
+    render(<TeamPanel team={team} onRemove={() => {}} onToggleMute={() => {}} />);
+    await userEvent.click(screen.getByRole("button", { name: /remove los angeles lakers/i }));
+    expect(screen.getByText(/are you sure you want to remove/i)).toBeInTheDocument();
+  });
 });

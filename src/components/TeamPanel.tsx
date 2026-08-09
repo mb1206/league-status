@@ -18,9 +18,10 @@ const UPCOMING_GAMES = 6;
 interface TeamPanelProps {
   team: FollowedTeam;
   onRemove: (team: FollowedTeam) => void;
+  onToggleMute?: (team: FollowedTeam) => void;
 }
 
-export function TeamPanel({ team, onRemove }: TeamPanelProps) {
+export function TeamPanel({ team, onRemove, onToggleMute }: TeamPanelProps) {
   const query = useTeamStatus(team);
   const standings = useLeagueStandings(team.leagueId);
   const [homeOnly, setHomeOnly] = useState(false);
@@ -32,7 +33,10 @@ export function TeamPanel({ team, onRemove }: TeamPanelProps) {
     standings.data && teamId ? findDivision(standings.data, teamId) : undefined;
 
   return (
-    <section className="team-panel" id={`team-${team.leagueId}-${team.teamId}`}>
+    <section
+      className={`team-panel${team.muted ? " muted" : ""}`}
+      id={`team-${team.leagueId}-${team.teamId}`}
+    >
       {query.isLoading && (
         <div className="panel-skeleton" data-testid="panel-skeleton">
           Loading team…
@@ -80,13 +84,34 @@ export function TeamPanel({ team, onRemove }: TeamPanelProps) {
                 />
               }
             />
-            <button
-              className="panel-remove"
-              aria-label={`Remove ${query.data.team.name}`}
-              onClick={() => setConfirmRemove(true)}
-            >
-              ×
-            </button>
+            <div className="panel-actions">
+              <button
+                type="button"
+                className="panel-action-btn"
+                aria-pressed={!!team.muted}
+                aria-label={`${team.muted ? "Unmute" : "Mute"} ${query.data.team.name}`}
+                onClick={() => onToggleMute?.(team)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  {team.muted && <line x1="3" y1="3" x2="21" y2="21" />}
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="panel-action-btn"
+                aria-label={`Remove ${query.data.team.name}`}
+                onClick={() => setConfirmRemove(true)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                  <path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14" />
+                  <path d="M10 11v6M14 11v6" />
+                </svg>
+              </button>
+            </div>
           </div>
           <div className="panel-games">
             <GameList
