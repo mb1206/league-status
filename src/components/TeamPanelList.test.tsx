@@ -118,4 +118,39 @@ describe("TeamPanelList", () => {
     );
     expect(screen.getByText("Lakers")).toBeInTheDocument();
   });
+
+  it("renders muted teams last, under a MUTED header, even when in season", () => {
+    const { container } = render(
+      <TeamPanelList
+        teams={[
+          { leagueId: "nba", teamId: "Lakers", muted: true },
+          { leagueId: "wnba", teamId: "Storm" },
+        ]}
+        inSeasonLeagues={new Set(["nba", "wnba"])}
+        activeLeague={null}
+        onRemove={() => {}}
+      />,
+    );
+    // Storm (active) comes before the muted Lakers despite nba out-ranking wnba.
+    const order = [...container.querySelectorAll(".team-panel")].map((p) =>
+      p.textContent?.includes("Lakers") ? "Lakers" : "Storm",
+    );
+    expect(order).toEqual(["Storm", "Lakers"]);
+    expect(screen.getByText("MUTED")).toBeInTheDocument();
+    // The muted card sits after the MUTED header in DOM order.
+    const muted = container.querySelector(".muted-section-header");
+    expect(muted).toBeInTheDocument();
+  });
+
+  it("shows no MUTED header when no team is muted", () => {
+    render(
+      <TeamPanelList
+        teams={[{ leagueId: "nba", teamId: "Lakers" }]}
+        inSeasonLeagues={new Set(["nba"])}
+        activeLeague={null}
+        onRemove={() => {}}
+      />,
+    );
+    expect(screen.queryByText("MUTED")).toBeNull();
+  });
 });

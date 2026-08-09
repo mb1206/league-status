@@ -28,17 +28,18 @@ export function TeamPanelList({
     activeLeague !== null && teams.some((t) => t.leagueId === activeLeague)
       ? teams.filter((t) => t.leagueId === activeLeague)
       : teams;
-  // Float in-season teams to the top, then group by sport (registry order) so a
-  // team lands next to its league-mates no matter when it was added. Sort is
-  // stable, so same-league teams keep their relative (add) order.
+  // Active teams keep the in-season float + league grouping. Muted teams are
+  // parked last, flat, under a MUTED header — overriding the in-season float.
   const bySeason = byInSeasonFirst<FollowedTeam>(inSeasonLeagues, (t) => t.leagueId);
-  const ordered = [...visible].sort(
-    (a, b) => bySeason(a, b) || leagueRank(a.leagueId) - leagueRank(b.leagueId),
-  );
+  const active = visible
+    .filter((t) => !t.muted)
+    .sort((a, b) => bySeason(a, b) || leagueRank(a.leagueId) - leagueRank(b.leagueId));
+  const muted = visible.filter((t) => t.muted);
+
   return (
     <div className="team-panel-list">
-      {ordered.map((t, i) => {
-        const startsGroup = i === 0 || ordered[i - 1].leagueId !== t.leagueId;
+      {active.map((t, i) => {
+        const startsGroup = i === 0 || active[i - 1].leagueId !== t.leagueId;
         const config = getLeagueModule(t.leagueId).config;
         return (
           <Fragment key={`${t.leagueId}:${t.teamId}`}>
@@ -51,6 +52,19 @@ export function TeamPanelList({
           </Fragment>
         );
       })}
+      {muted.length > 0 && (
+        <>
+          <h3 className="muted-section-header">MUTED</h3>
+          {muted.map((t) => (
+            <TeamPanel
+              key={`${t.leagueId}:${t.teamId}`}
+              team={t}
+              onRemove={onRemove}
+              onToggleMute={onToggleMute}
+            />
+          ))}
+        </>
+      )}
     </div>
   );
 }
